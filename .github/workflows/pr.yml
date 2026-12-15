@@ -1,0 +1,32 @@
+name: Plugin manifest
+
+on:
+  pull_request:
+    paths:
+      - .claude-plugin/plugin.json
+      - .github/workflows/pr.yml
+
+permissions:
+  contents: read
+
+jobs:
+  manifest:
+    runs-on: linux-x64
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify the plugin and its public repository
+        run: |
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          import { readFileSync } from "node:fs";
+
+          const manifest = JSON.parse(readFileSync(".claude-plugin/plugin.json", "utf8"));
+          const repository = "https://git.cavi-ai.xyz/cavi-ai/loop-killer";
+          assert.equal(manifest.name, "loop-killer");
+          assert.equal(manifest.homepage, repository);
+          assert.equal(manifest.repository, repository);
+          JS
+          git ls-remote --exit-code https://git.cavi-ai.xyz/cavi-ai/loop-killer.git HEAD
